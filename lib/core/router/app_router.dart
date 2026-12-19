@@ -30,6 +30,13 @@ final GoRouter appRouter = GoRouter(
           GoRoute(
             path: '/imbas',
             builder: (context, state) => const ScanScreen(),
+            routes: [
+              GoRoute(
+                path: 'result',
+                builder: (context, state) =>
+                    ResultScreen(imagePath: state.extra as String),
+              ),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [
@@ -42,6 +49,13 @@ final GoRouter appRouter = GoRouter(
           GoRoute(
             path: '/rawatan',
             builder: (context, state) => const TreatmentScreen(),
+            routes: [
+              GoRoute(
+                path: 'case',
+                builder: (context, state) =>
+                    TreatmentDetailScreen(caseId: state.extra as int),
+              ),
+            ],
           ),
         ]),
       ],
@@ -50,16 +64,6 @@ final GoRouter appRouter = GoRouter(
       path: '/preview',
       builder: (context, state) =>
           PreviewScreen(imagePath: state.extra as String),
-    ),
-    GoRoute(
-      path: '/result',
-      builder: (context, state) =>
-          ResultScreen(imagePath: state.extra as String),
-    ),
-    GoRoute(
-      path: '/case',
-      builder: (context, state) =>
-          TreatmentDetailScreen(caseId: state.extra as int),
     ),
   ],
 );
@@ -78,7 +82,9 @@ class MainShell extends StatelessWidget {
         onDestinationSelected: (index) {
           navigationShell.goBranch(
             index,
-            initialLocation: index == navigationShell.currentIndex,
+            // Tapping Imbas always returns to the camera, so an old
+            // result screen is never left behind in that tab.
+            initialLocation: index == navigationShell.currentIndex || index == 1,
           );
         },
         destinations: const [

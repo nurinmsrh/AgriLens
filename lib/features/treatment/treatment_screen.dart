@@ -86,7 +86,7 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
               return Card(
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(8),
-                  onTap: () => context.push('/case', extra: c.id),
+                  onTap: () => context.push('/rawatan/case', extra: c.id),
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.file(

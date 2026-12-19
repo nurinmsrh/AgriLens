@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/classifier/classifier.dart';
 import '../scan/result_screen.dart';
 import 'scan_repository.dart';
+import '../scan/confidence_bar.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -117,7 +118,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _scanTile(ScanRecord scan) {
-    final percent = (scan.confidence * 100).toStringAsFixed(0);
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(8),
@@ -131,8 +131,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
         title: Text(diseaseName(scan.disease)),
-        subtitle: Text('${_formatDate(scan.createdAt)} • $percent%'),
-        trailing: IconButton(
+        subtitle: Text(
+          '${_formatDate(scan.createdAt)} • ${confidenceText(scan.confidence)}',
+        ),        trailing: IconButton(
           icon: const Icon(Icons.delete_outline),
           onPressed: () => _confirmDelete(scan),
         ),

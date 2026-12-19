@@ -9,6 +9,7 @@ import '../../core/database/content_repository.dart';
 import '../history/scan_repository.dart';
 import '../treatment/treatment_repository.dart';
 import 'guidance_section.dart';
+import 'confidence_bar.dart';
 
 // Placeholder Bahasa Melayu names. To be confirmed with the agricultural officer.
 String diseaseName(Disease disease) {
@@ -84,9 +85,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
     if (!mounted) return;
     setState(() => _caseStarted = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Rawatan dimulakan. Lihat di tab Rawatan.')),
-    );
+    context.go('/rawatan');
   }
 
   @override
@@ -163,7 +162,6 @@ class _ResultScreenState extends State<ResultScreen> {
           }
 
           final disease = result.disease!;
-          final percent = (result.confidence * 100).toStringAsFixed(0);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -174,8 +172,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              Text('Keyakinan: $percent%'),
-              const SizedBox(height: 24),
+              ConfidenceBar(confidence: result.confidence),              const SizedBox(height: 24),
               GuidanceSection(disease: disease),
               const SizedBox(height: 8),
               // A healthy leaf has nothing to treat, so no tracking button.
