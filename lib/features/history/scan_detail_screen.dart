@@ -77,12 +77,7 @@ class _ScanDetailScreenState extends State<ScanDetailScreen> {
       final content = await _content.getContent(scan.disease);
       if (content == null) throw Exception('No content for this disease');
 
-      // Each bullet in "Apa perlu dibuat" becomes one tick-off step.
-      final steps = content.whatToDo
-          .split('\n')
-          .map((line) => line.replaceFirst('• ', '').trim())
-          .where((line) => line.isNotEmpty)
-          .toList();
+      final steps = content.steps;
 
       final caseId =
       await _treatments.startCase(scanId: scan.id, steps: steps);

@@ -3,11 +3,15 @@ import 'package:sqflite/sqflite.dart';
 import '../classifier/classifier.dart';
 import 'app_database.dart';
 
+// Raise this number whenever the text below changes.
+const int _contentVersion = 2;
+
 class DiseaseContent {
   final String description;
   final String symptoms;
   final String whatToDo;
   final String prevention;
+  final List<String> steps;
   final int version;
 
   const DiseaseContent({
@@ -15,18 +19,20 @@ class DiseaseContent {
     required this.symptoms,
     required this.whatToDo,
     required this.prevention,
+    required this.steps,
     required this.version,
   });
 }
 
 class ContentRepository {
   final AppDatabase _appDatabase;
+  bool _seeded = false;
 
   ContentRepository(this._appDatabase);
 
   Future<DiseaseContent?> getContent(Disease disease) async {
     final db = await _appDatabase.database;
-    await _seedIfEmpty(db);
+    await _seedOrUpgrade(db);
 
     final rows = await db.query(
       'content',
@@ -36,59 +42,86 @@ class ContentRepository {
     if (rows.isEmpty) return null;
 
     final row = rows.first;
+    final stepsText = row['steps'] as String;
     return DiseaseContent(
       description: row['description'] as String,
       symptoms: row['symptoms'] as String,
       whatToDo: row['what_to_do'] as String,
       prevention: row['prevention'] as String,
+      steps: stepsText
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty)
+          .toList(),
       version: row['version'] as int,
     );
   }
 
-  Future<void> _seedIfEmpty(Database db) async {
-    final count = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM content'),
-    );
-    if (count != 0) return;
+  // Adds the text the first time, and replaces it when the version is old.
+  Future<void> _seedOrUpgrade(Database db) async {
+    if (_seeded) return;
 
     for (final entry in _initialContent.entries) {
-      await db.insert('content', {
+      final existing = await db.query(
+        'content',
+        columns: ['version'],
+        where: 'disease = ?',
+        whereArgs: [entry.key],
+      );
+      final values = {
         'disease': entry.key,
         'description': entry.value[0],
         'symptoms': entry.value[1],
         'what_to_do': entry.value[2],
         'prevention': entry.value[3],
-        'version': 1,
-      });
+        'steps': entry.value[4],
+        'version': _contentVersion,
+      };
+      if (existing.isEmpty) {
+        await db.insert('content', values);
+      } else if ((existing.first['version'] as int) < _contentVersion) {
+        await db.update(
+          'content',
+          values,
+          where: 'disease = ?',
+          whereArgs: [entry.key],
+        );
+      }
     }
+    _seeded = true;
   }
 }
 
-// Placeholder wording. To be reviewed by the agricultural officer.
-// Order: description, symptoms, what to do, prevention.
+// Placeholder wording in simple language. To be reviewed by the
+// agricultural officer. No product names or doses.
+// Order: description, symptoms, what to do, prevention, steps ("Saya telah...").
 const Map<String, List<String>> _initialContent = {
   'blast': [
-    'Karah daun ialah penyakit padi yang disebabkan oleh kulat. Ia boleh menyerang daun, batang dan tangkai bunga padi, dan lebih cepat merebak dalam cuaca lembap.',
-    '• Bintik berbentuk berlian atau gelendong pada daun\n• Bahagian tengah bintik kelabu atau putih, tepinya perang\n• Bintik boleh bercantum dan menyebabkan daun kering',
-    '• Hubungi pegawai pertanian untuk pengesahan dan nasihat rawatan\n• Elakkan baja nitrogen berlebihan\n• Buang bahagian tanaman yang teruk dijangkiti dan jauhkan daripada petak',
-    '• Gunakan benih yang bersih dan varieti yang tahan penyakit\n• Baja secara seimbang\n• Jaga paras air sawah dan elakkan tanaman terlalu rapat',
+    'Penyakit ini datang dari kulat. Ia menyerang daun padi, dan lebih cepat merebak bila cuaca lembap dan basah.',
+    '• Ada tompok pada daun, bentuknya macam belah ketupat\n• Tengah tompok warna kelabu atau putih, tepinya perang\n• Kalau teruk, daun jadi kering dan mati',
+    '• Jumpa pegawai pertanian untuk pastikan penyakit ini dan minta nasihat rawatan\n• Jangan baja terlalu banyak\n• Buang daun yang teruk dijangkiti, dan jauhkan dari sawah',
+    '• Guna benih padi yang bersih dan jenis yang tahan penyakit\n• Baja secukupnya, jangan terlalu banyak\n• Jangan tanam terlalu rapat',
+    'Saya telah berjumpa pegawai pertanian untuk nasihat rawatan\nSaya telah mengurangkan baja yang saya beri\nSaya telah membuang daun yang teruk dijangkiti',
   ],
   'brownSpot': [
-    'Bintik perang ialah penyakit kulat pada daun padi. Ia sering berlaku pada tanah yang kurang subur atau tanaman yang kekurangan zat makanan.',
-    '• Bintik perang berbentuk bujur pada daun\n• Bintik mungkin dikelilingi lingkaran kuning\n• Daun yang teruk menjadi kering',
-    '• Hubungi pegawai pertanian untuk pengesahan dan nasihat rawatan\n• Baja tanaman secara seimbang\n• Buang bahagian tanaman yang teruk dijangkiti',
-    '• Gunakan benih yang bersih\n• Pastikan tanah dibaja secara seimbang\n• Jaga paras air sawah dengan baik',
+    'Penyakit ini datang dari kulat. Ia selalu berlaku bila tanah kurang subur atau padi kurang makanan.',
+    '• Tompok perang kecil berbentuk bujur pada daun\n• Kadang-kadang ada lingkaran kuning di sekeliling tompok\n• Kalau teruk, daun jadi kering',
+    '• Jumpa pegawai pertanian untuk pastikan penyakit ini dan minta nasihat rawatan\n• Beri baja secukupnya supaya padi cukup makanan\n• Buang daun yang teruk dijangkiti',
+    '• Guna benih padi yang bersih\n• Pastikan tanah dibaja secukupnya\n• Jaga paras air sawah dengan baik',
+    'Saya telah berjumpa pegawai pertanian untuk nasihat rawatan\nSaya telah memberi baja secukupnya\nSaya telah membuang daun yang teruk dijangkiti',
   ],
   'sheathBlight': [
-    'Hawar sarung daun ialah penyakit kulat yang menyerang sarung daun berhampiran paras air, dan boleh merebak ke bahagian atas tanaman.',
-    '• Bintik bujur atau tidak sekata, kelabu kehijauan, pada sarung daun\n• Bintik bermula berhampiran paras air\n• Boleh merebak ke atas hingga ke daun',
-    '• Hubungi pegawai pertanian untuk pengesahan dan nasihat rawatan\n• Elakkan baja nitrogen berlebihan\n• Kurangkan kelembapan dan kesesakan tanaman jika boleh',
-    '• Gunakan jarak tanaman yang sesuai\n• Baja secara seimbang\n• Pastikan sawah bersih daripada rumpai dan sisa tanaman',
+    'Penyakit ini datang dari kulat. Ia menyerang bahagian bawah pokok padi yang dekat dengan air, kemudian naik ke atas.',
+    '• Tompok bujur warna kelabu kehijauan pada bahagian bawah pokok, dekat dengan air\n• Tompok boleh naik ke atas hingga ke daun',
+    '• Jumpa pegawai pertanian untuk pastikan penyakit ini dan minta nasihat rawatan\n• Jangan baja terlalu banyak\n• Kurangkan kelembapan dan jangan tanam terlalu rapat, jika boleh',
+    '• Tanam dengan jarak yang sesuai\n• Baja secukupnya, jangan terlalu banyak\n• Bersihkan sawah daripada rumpai dan sisa tanaman',
+    'Saya telah berjumpa pegawai pertanian untuk nasihat rawatan\nSaya telah mengurangkan baja yang saya beri\nSaya telah membersihkan rumpai dan sisa tanaman di sawah',
   ],
   'bacterialLeafBlight': [
-    'Hawar daun bakteria disebabkan oleh bakteria dan merebak melalui air, terutama selepas hujan lebat atau banjir.',
-    '• Jalur basah berwarna kuning hingga putih bermula dari hujung atau tepi daun\n• Jalur memanjang dan daun menjadi kering\n• Daun kelihatan layu',
-    '• Hubungi pegawai pertanian untuk pengesahan dan nasihat rawatan\n• Elakkan baja nitrogen berlebihan\n• Elakkan air mengalir dari petak yang dijangkiti ke petak lain',
-    '• Gunakan benih yang bersih dan varieti yang tahan penyakit\n• Bersihkan peralatan selepas digunakan\n• Kawal air sawah dengan baik',
+    'Penyakit ini datang dari kuman (bakteria). Ia merebak melalui air, terutama selepas hujan lebat atau banjir.',
+    '• Jalur basah warna kuning atau putih, mula dari hujung atau tepi daun\n• Jalur memanjang dan daun jadi kering\n• Daun nampak layu',
+    '• Jumpa pegawai pertanian untuk pastikan penyakit ini dan minta nasihat rawatan\n• Jangan baja terlalu banyak\n• Jangan biarkan air dari sawah yang berpenyakit mengalir ke sawah lain',
+    '• Guna benih padi yang bersih dan jenis yang tahan penyakit\n• Cuci alat selepas digunakan\n• Jaga air sawah dengan baik',
+    'Saya telah berjumpa pegawai pertanian untuk nasihat rawatan\nSaya telah mengurangkan baja yang saya beri\nSaya telah menghalang air dari sawah yang berpenyakit mengalir ke sawah lain',
   ],
 };

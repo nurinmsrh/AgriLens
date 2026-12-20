@@ -13,7 +13,7 @@ class AppDatabase {
 
     final db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -55,9 +55,17 @@ class AppDatabase {
             symptoms TEXT NOT NULL,
             what_to_do TEXT NOT NULL,
             prevention TEXT NOT NULL,
+            steps TEXT NOT NULL DEFAULT '',
             version INTEGER NOT NULL
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            "ALTER TABLE content ADD COLUMN steps TEXT NOT NULL DEFAULT ''",
+          );
+        }
       },
     );
 
