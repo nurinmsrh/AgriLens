@@ -81,11 +81,12 @@ class _ResultScreenState extends State<ResultScreen> {
         .where((line) => line.isNotEmpty)
         .toList();
 
+    final caseId =
     await treatmentRepository.startCase(scanId: scanId, steps: steps);
 
     if (!mounted) return;
     setState(() => _caseStarted = true);
-    context.go('/rawatan');
+    context.go('/rawatan/case', extra: caseId);
   }
 
   @override

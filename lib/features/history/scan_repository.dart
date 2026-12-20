@@ -79,4 +79,22 @@ class ScanRepository extends ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<ScanRecord?> getScan(int id) async {
+    final db = await _appDatabase.database;
+    final rows = await db.query(
+      'scans',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return ScanRecord(
+      id: row['id'] as int,
+      imagePath: row['image_path'] as String,
+      disease: Disease.values.byName(row['disease'] as String),
+      confidence: (row['confidence'] as num).toDouble(),
+      createdAt: DateTime.parse(row['created_at'] as String),
+    );
+  }
 }

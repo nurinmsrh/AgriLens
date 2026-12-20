@@ -7,6 +7,7 @@ import '../../features/history/history_screen.dart';
 import '../../features/treatment/treatment_screen.dart';
 import '../../features/treatment/treatment_detail_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/history/scan_detail_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/utama',
@@ -43,6 +44,13 @@ final GoRouter appRouter = GoRouter(
           GoRoute(
             path: '/sejarah',
             builder: (context, state) => const HistoryScreen(),
+            routes: [
+              GoRoute(
+                path: 'scan',
+                builder: (context, state) =>
+                    ScanDetailScreen(scanId: state.extra as int),
+              ),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [
@@ -84,8 +92,9 @@ class MainShell extends StatelessWidget {
             index,
             // Tapping Imbas always returns to the camera, so an old
             // result screen is never left behind in that tab.
-            initialLocation: index == navigationShell.currentIndex || index == 1,
-          );
+            initialLocation: index == navigationShell.currentIndex ||
+                index == 1 ||
+                index == 2,          );
         },
         destinations: const [
           NavigationDestination(

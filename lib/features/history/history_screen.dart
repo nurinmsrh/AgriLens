@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../core/classifier/classifier.dart';
 import '../scan/result_screen.dart';
 import 'scan_repository.dart';
@@ -121,6 +121,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(8),
+        onTap: () => context.push('/sejarah/scan', extra: scan.id),
         leading: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Image.file(

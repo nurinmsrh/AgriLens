@@ -146,4 +146,16 @@ class TreatmentRepository extends ChangeNotifier {
     );
     notifyListeners();
   }
+  Future<int?> getCaseIdForScan(int scanId) async {
+    final db = await _appDatabase.database;
+    final rows = await db.query(
+      'treatment_cases',
+      columns: ['id'],
+      where: 'scan_id = ?',
+      whereArgs: [scanId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return rows.first['id'] as int;
+  }
 }
