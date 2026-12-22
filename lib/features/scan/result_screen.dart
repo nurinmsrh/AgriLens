@@ -74,12 +74,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final content = await contentRepository.getContent(disease);
     if (content == null) return;
 
-    // Each bullet in "Apa perlu dibuat" becomes one tick-off step.
-    final steps = content.whatToDo
-        .split('\n')
-        .map((line) => line.replaceFirst('• ', '').trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
+    final steps = content.steps;
 
     final caseId =
     await treatmentRepository.startCase(scanId: scanId, steps: steps);

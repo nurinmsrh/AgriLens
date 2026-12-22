@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/widgets/agrilens_app_bar.dart';
+
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
 
@@ -86,105 +88,183 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) {
-      return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(_error!, textAlign: TextAlign.center),
-          ),
-        ),
-      );
-    }
-
-    final controller = _controller;
-    if (controller == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
+      appBar: const AgriLensAppBar(),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          Center(child: CameraPreview(controller)),
-          // Guide frame
-          Center(
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white, width: 3),
-                borderRadius: BorderRadius.circular(24),
-              ),
+          Text(
+            'Imbas daun',
+            style: textTheme.titleLarge?.copyWith(fontSize: 28),
+          ),
+          const SizedBox(height: 16),
+          _previewArea(scheme),
+          const SizedBox(height: 20),
+          Text(
+            'Letakkan daun di dalam bingkai',
+            textAlign: TextAlign.center,
+            style: textTheme.titleLarge?.copyWith(fontSize: 18),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Pastikan cahaya cukup. Pilih Galeri untuk menggunakan gambar sendiri.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
             ),
           ),
-          // Tip at the top
-          const Positioned(
-            top: 60,
-            left: 24,
-            right: 24,
-            child: Text(
-              'Letakkan daun di dalam bingkai',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          // Shutter button
-          Positioned(
-            bottom: 32,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: GestureDetector(
-                onTap: _takePhoto,
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.black26, width: 4),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _shutter(scheme),
+              const SizedBox(width: 16),
+              OutlinedButton(
+                onPressed: _pickFromGallery,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(96, 56),
+                  foregroundColor: scheme.primary,
+                  side: BorderSide(color: scheme.outlineVariant),
+                  textStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
+                child: const Text('Galeri'),
               ),
-            ),
-          ),
-          // Gallery button
-          Positioned(
-            bottom: 44,
-            left: 32,
-            child: GestureDetector(
-              onTap: _pickFromGallery,
-              child: Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.photo_library_outlined, color: Colors.white),
-                    SizedBox(width: 8),
-                    Text(
-                      'Galeri',
-                      style: TextStyle(color: Colors.white, fontSize: 18),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            ],
           ),
         ],
       ),
     );
   }
+
+  Widget _previewArea(ColorScheme scheme) {
+    final controller = _controller;
+    final Widget content;
+
+    if (_error != null) {
+      content = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(_error!, textAlign: TextAlign.center),
+        ),
+      );
+    } else if (controller == null) {
+      content = const Center(child: CircularProgressIndicator());
+    } else {
+      final size = controller.value.previewSize;
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          if (size != null)
+            FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                // The camera reports its size in landscape, so swap it.
+                width: size.height,
+                height: size.width,
+                child: CameraPreview(controller),
+              ),
+            )
+          else
+            CameraPreview(controller),
+          // Guide frame
+          Center(
+            child: FractionallySizedBox(
+              widthFactor: 0.7,
+              heightFactor: 0.75,
+              child: CustomPaint(
+                painter: _DashedRRectPainter(color: Colors.white, radius: 16),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return AspectRatio(
+      aspectRatio: 3 / 2,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(color: scheme.surfaceContainerHighest, child: content),
+      ),
+    );
+  }
+
+  Widget _shutter(ColorScheme scheme) {
+    final enabled = _controller != null && !_taking;
+
+    return Semantics(
+      button: true,
+      label: 'Ambil gambar',
+      child: Opacity(
+        opacity: enabled ? 1 : 0.5,
+        child: GestureDetector(
+          onTap: enabled ? _takePhoto : null,
+          child: Container(
+            width: 76,
+            height: 76,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: scheme.primary, width: 3),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.photo_camera_outlined,
+                color: scheme.onPrimary,
+                size: 32,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Flutter has no built-in dashed border, so draw one.
+class _DashedRRectPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+
+  const _DashedRRectPainter({required this.color, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dash = 8.0;
+    const gap = 6.0;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        canvas.drawPath(metric.extractPath(distance, distance + dash), paint);
+        distance += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

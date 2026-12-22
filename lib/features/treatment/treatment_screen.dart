@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/agrilens_app_bar.dart';
 import '../history/scan_repository.dart';
 import '../scan/result_screen.dart';
 import 'treatment_repository.dart';
-import 'package:go_router/go_router.dart';
 
 class TreatmentScreen extends StatefulWidget {
   const TreatmentScreen({super.key});
@@ -44,21 +45,151 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
     });
   }
 
-  Color _statusColor(String status) {
+  String _formatDate(DateTime d) {
+    const months = [
+      'Januari',
+      'Februari',
+      'Mac',
+      'April',
+      'Mei',
+      'Jun',
+      'Julai',
+      'Ogos',
+      'September',
+      'Oktober',
+      'November',
+      'Disember',
+    ];
+    return '${d.day} ${months[d.month - 1]} ${d.year}';
+  }
+
+  Widget _statusChip(ColorScheme scheme, String status) {
+    final Color background;
+    final Color foreground;
+    final IconData icon;
+
     switch (status) {
       case 'pulih':
-        return Colors.green;
+        background = scheme.primaryContainer;
+        foreground = scheme.onPrimaryContainer;
+        icon = Icons.eco_outlined;
+        break;
       case 'tidakPulih':
-        return Colors.red;
+        background = Colors.red.shade100;
+        foreground = Colors.red.shade900;
+        icon = Icons.warning_amber_rounded;
+        break;
       default:
-        return Colors.orange;
+        background = Colors.orange.shade100;
+        foreground = Colors.orange.shade900;
+        icon = Icons.warning_amber_rounded;
     }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: foreground),
+          const SizedBox(width: 4),
+          Text(
+            statusLabel(status),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: foreground,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _thumb(ColorScheme scheme, String path) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.file(
+        File(path),
+        width: 64,
+        height: 64,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: 64,
+          height: 64,
+          color: scheme.surfaceContainerHighest,
+          child: const Icon(Icons.image_not_supported_outlined),
+        ),
+      ),
+    );
+  }
+
+  Widget _caseCard(ColorScheme scheme, TreatmentCase c) {
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: () => context.push('/rawatan/case', extra: c.id),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              _thumb(scheme, c.imagePath),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      diseaseName(c.disease),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _formatDate(c.createdAt),
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _statusChip(scheme, c.status),
+                        Text(
+                          '${c.doneSteps} daripada ${c.totalSteps} langkah siap',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Rawatan')),
+      appBar: const AgriLensAppBar(),
       body: FutureBuilder<List<TreatmentCase>>(
         future: _cases,
         builder: (context, snapshot) {
@@ -66,53 +197,29 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final cases = snapshot.data ?? [];
-          if (cases.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Belum ada rawatan. Mulakan rawatan dari skrin keputusan imbasan.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
-          return ListView.separated(
+
+          return ListView(
             padding: const EdgeInsets.all(16),
-            itemCount: cases.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final c = cases[index];
-              return Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(8),
-                  onTap: () => context.push('/rawatan/case', extra: c.id),
-                  leading: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.file(
-                      File(c.imagePath),
-                      width: 64,
-                      height: 64,
-                      fit: BoxFit.cover,
-                    ),
+            children: [
+              Text(
+                'Rawatan',
+                style: textTheme.titleLarge?.copyWith(fontSize: 28),
+              ),
+              const SizedBox(height: 16),
+              if (cases.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Belum ada rawatan. Mulakan rawatan dari skrin keputusan imbasan.',
+                    textAlign: TextAlign.center,
                   ),
-                  title: Text(diseaseName(c.disease)),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        statusLabel(c.status),
-                        style: TextStyle(
-                          color: _statusColor(c.status),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text('${c.doneSteps} / ${c.totalSteps} langkah'),
-                    ],
-                  ),
-                ),
-              );
-            },
+                )
+              else
+                for (final c in cases) ...[
+                  _caseCard(scheme, c),
+                  const SizedBox(height: 12),
+                ],
+            ],
           );
         },
       ),
