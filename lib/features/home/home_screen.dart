@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ?.copyWith(fontSize: 20),
           ),
         ),
-        if (trailing != null) trailing,
+        ?trailing,
       ],
     );
   }
@@ -294,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
         width: 64,
         height: 64,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           width: 64,
           height: 64,
           color: scheme.surfaceContainerHighest,

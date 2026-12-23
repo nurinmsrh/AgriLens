@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/scan/scan_screen.dart';
+
+import '../../features/history/history_screen.dart';
+import '../../features/history/scan_detail_screen.dart';
+import '../../features/home/home_screen.dart';
 import '../../features/scan/preview_screen.dart';
 import '../../features/scan/result_screen.dart';
-import '../../features/history/history_screen.dart';
-import '../../features/treatment/treatment_screen.dart';
+import '../../features/scan/scan_screen.dart';
 import '../../features/treatment/treatment_detail_screen.dart';
-import '../../features/home/home_screen.dart';
-import '../../features/history/scan_detail_screen.dart';
+import '../../features/treatment/treatment_screen.dart';
+import '../widgets/agrilens_bottom_nav.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/utama',
@@ -85,52 +87,18 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
+      bottomNavigationBar: AgriLensBottomNav(
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) {
           navigationShell.goBranch(
             index,
             // Tapping Imbas always returns to the camera, so an old
             // result screen is never left behind in that tab.
             initialLocation: index == navigationShell.currentIndex ||
                 index == 1 ||
-                index == 2,          );
+                index == 2,
+          );
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Utama',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.photo_camera_outlined),
-            selectedIcon: Icon(Icons.photo_camera),
-            label: 'Imbas',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history),
-            label: 'Sejarah',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.checklist),
-            label: 'Rawatan',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  final String title;
-
-  const _Placeholder(this.title);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
       ),
     );
   }

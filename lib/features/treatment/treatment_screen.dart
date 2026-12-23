@@ -117,7 +117,7 @@ class _TreatmentScreenState extends State<TreatmentScreen> {
         width: 64,
         height: 64,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           width: 64,
           height: 64,
           color: scheme.surfaceContainerHighest,

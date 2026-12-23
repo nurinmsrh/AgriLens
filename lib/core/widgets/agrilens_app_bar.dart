@@ -55,7 +55,7 @@ class _AgriLensAppBarState extends State<AgriLensAppBar> {
           Image.asset(
             'assets/images/agrilens_logo.png',
             height: 32,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 Icon(Icons.eco, color: scheme.primary),
           ),
           const SizedBox(width: 8),
