@@ -1,7 +1,7 @@
 enum Disease {
   blast,
   brownSpot,
-  sheathBlight,
+  tungro,
   bacterialLeafBlight,
   healthy,
 }

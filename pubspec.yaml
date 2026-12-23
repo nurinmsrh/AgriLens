@@ -44,6 +44,9 @@ dependencies:
   camera: ^0.12.2
   image_picker: ^1.2.4
   connectivity_plus: ^7.3.2
+  tflite_flutter: ^0.12.1
+  image: ^4.14.0
+  crop_your_image: ^2.0.1
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +71,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/agrilens_logo.png
+    - assets/models/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

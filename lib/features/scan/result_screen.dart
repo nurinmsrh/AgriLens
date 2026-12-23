@@ -18,7 +18,7 @@ String diseaseName(Disease disease) {
       return 'Karah Daun (Blast)';
     case Disease.brownSpot:
       return 'Bintik Perang';
-    case Disease.sheathBlight:
+    case Disease.tungro:
       return 'Hawar Sarung Daun';
     case Disease.bacterialLeafBlight:
       return 'Hawar Daun Bakteria';

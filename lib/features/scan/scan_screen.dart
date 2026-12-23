@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/widgets/agrilens_app_bar.dart';
+import 'crop_screen.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -36,11 +37,25 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _pickFromGallery() async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: ImageSource.gallery);
+      final picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 95,
+      );
       if (picked == null || !mounted) return;
-      context.push('/preview', extra: picked.path);
-    } catch (_) {
-      // If picking fails, the farmer can just try again.
+
+      // Full screen, so the bottom tabs are hidden while cropping
+      final cropped = await Navigator.of(context, rootNavigator: true)
+          .push<String>(
+        MaterialPageRoute(
+          builder: (_) => CropScreen(imagePath: picked.path),
+        ),
+      );
+      if (cropped == null || !mounted) return;
+      context.push('/preview', extra: cropped);
+    } catch (e) {
+      debugPrint('Gallery pick failed: $e');
     }
   }
 

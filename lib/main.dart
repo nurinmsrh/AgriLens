@@ -1,8 +1,9 @@
+import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'features/history/scan_repository.dart';
 import 'core/classifier/classifier.dart';
-import 'core/classifier/mock_classifier.dart';
+import 'core/classifier/tflite_classifier.dart';
 import 'core/database/app_database.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -11,6 +12,16 @@ import 'features/treatment/treatment_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final interpreter = await Interpreter.fromAsset(
+      'assets/models/agrilens_resnet50_fp16.tflite',
+    );
+    debugPrint('INPUT: ${interpreter.getInputTensor(0).shape}');
+    debugPrint('OUTPUT: ${interpreter.getOutputTensor(0).shape}');
+    interpreter.close();
+  } catch (e) {
+    debugPrint('MODEL LOAD FAILED: $e');
+  }
 
   // Open the database once at startup so any problem shows up straight away.
   final database = AppDatabase();
@@ -40,7 +51,7 @@ class AgriLensApp extends StatelessWidget {
               TreatmentRepository(context.read<AppDatabase>()),
         ),
         // Swap MockClassifier for the real TFLite classifier later.
-        Provider<Classifier>(create: (_) => MockClassifier()),
+        Provider<Classifier>(create: (_) => TfliteClassifier()),
       ],
       child: MaterialApp.router(
         title: 'AgriLens',

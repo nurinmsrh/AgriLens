@@ -110,7 +110,7 @@ const Map<String, List<String>> _initialContent = {
     '• Guna benih padi yang bersih\n• Pastikan tanah dibaja secukupnya\n• Jaga paras air sawah dengan baik',
     'Saya telah berjumpa pegawai pertanian untuk nasihat rawatan\nSaya telah memberi baja secukupnya\nSaya telah membuang daun yang teruk dijangkiti',
   ],
-  'sheathBlight': [
+  'Tungro (not confirmed yet)': [
     'Penyakit ini datang dari kulat. Ia menyerang bahagian bawah pokok padi yang dekat dengan air, kemudian naik ke atas.',
     '• Tompok bujur warna kelabu kehijauan pada bahagian bawah pokok, dekat dengan air\n• Tompok boleh naik ke atas hingga ke daun',
     '• Jumpa pegawai pertanian untuk pastikan penyakit ini dan minta nasihat rawatan\n• Jangan baja terlalu banyak\n• Kurangkan kelembapan dan jangan tanam terlalu rapat, jika boleh',
