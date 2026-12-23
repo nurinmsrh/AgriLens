@@ -46,8 +46,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   tflite_flutter: ^0.12.1
   image: ^4.14.0
-  crop_your_image: ^2.0.1
-
+  image_cropper: ^14.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

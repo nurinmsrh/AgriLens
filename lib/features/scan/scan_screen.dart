@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/widgets/agrilens_app_bar.dart';
-import 'crop_screen.dart';
+import 'package:image_cropper/image_cropper.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -39,21 +39,27 @@ class _ScanScreenState extends State<ScanScreen> {
       final picker = ImagePicker();
       final picked = await picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: 1600,
-        maxHeight: 1600,
+        maxWidth: 1024,
+        maxHeight: 1024,
         imageQuality: 95,
       );
       if (picked == null || !mounted) return;
 
-      // Full screen, so the bottom tabs are hidden while cropping
-      final cropped = await Navigator.of(context, rootNavigator: true)
-          .push<String>(
-        MaterialPageRoute(
-          builder: (_) => CropScreen(imagePath: picked.path),
-        ),
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 95,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Potong pada daun sakit',
+            initAspectRatio: CropAspectRatioPreset.square, // mula dengan petak
+            lockAspectRatio: true,
+            hideBottomControls: false,
+          ),
+        ],
       );
       if (cropped == null || !mounted) return;
-      context.push('/preview', extra: cropped);
+      context.push('/preview', extra: cropped.path);
     } catch (e) {
       debugPrint('Gallery pick failed: $e');
     }
